@@ -16,7 +16,17 @@ jobs:
           gradle-version: "8.4"
       - name: Build
         run: |
-          cd "$(dirname "$(find . -name settings.gradle.kts | head -n 1)")"
+          find_project() { find . -name settings.gradle.kts | head -n 1; }
+          if [ -z "$(find_project)" ]; then
+            for z in $(find . -name '*.zip'); do unzip -oq "$z" -d unzipped; done
+          fi
+          P="$(find_project)"
+          if [ -z "$P" ]; then
+            echo "Layihe tapilmadi. Repodaki fayllar:"
+            find . -type f -not -path './.git/*'
+            exit 1
+          fi
+          cd "$(dirname "$P")"
           gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v7
         with:
